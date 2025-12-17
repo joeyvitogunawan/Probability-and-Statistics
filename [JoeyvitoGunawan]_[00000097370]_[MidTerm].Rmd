@@ -1,0 +1,177 @@
+---
+title: "Kelompok Probstat"
+author: "Kelompok Probstat"
+date: "2024-05-11"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+library(moments) 
+library(nortest)
+library(ggplot2) 
+library(dplyr) 
+library(tidyverse)
+library(infer)
+```
+
+```{r}
+pengaruh_kafein <- read.csv("Pengaruh Kafein Terhadap Waktu Tidur Mahasiswa_i.csv")
+sleep_efficiency <- read.csv("Sleep_Efficiency.csv")
+```
+
+```{r}
+pengaruh_kafein$Gender <- as.factor(pengaruh_kafein$Gender)
+pengaruh_kafein$Angkatan <- as.factor(pengaruh_kafein$Angkatan)
+pengaruh_kafein$WaktuKonsumsi <- as.factor(pengaruh_kafein$WaktuKonsumsi)
+pengaruh_kafein$MengonsumsiCaffein <- as.factor(pengaruh_kafein$MengonsumsiCaffein)
+
+pengaruh_kafein <- pengaruh_kafein %>% 
+  mutate(KonsumsiKafeinTinggi = ifelse(JumlahKonsumsi > 3, "Ya", "Tidak"))
+```
+
+HIPOTESIS 1 :
+```{r}
+# Hypothesis 1: Does caffeine consumption affect sleep duration?
+# Method: Welch Two Sample t-test
+t_test_result <- t.test(DurasiTidur ~ MengonsumsiCaffein, data = pengaruh_kafein)
+
+# Print results
+cat("Hypothesis 1: Does caffeine consumption affect sleep duration?\n")
+cat("Method: Welch Two Sample t-test\n")
+print(t_test_result)
+cat("\nInterpretation: The p-value of", t_test_result$p.value, "is greater than 0.05. Therefore, we fail to reject the null hypothesis. There is no significant difference in sleep duration between students who consume caffeine and those who don't.\n\n")
+```
+
+HIPOTESIS 2 :
+```{r}
+# Hypothesis 2: Is there a relationship between the number of cups of coffee consumed per week and sleep duration?
+# Method: Pearson correlation
+correlation_result <- cor.test(pengaruh_kafein$JumlahKonsumsi, pengaruh_kafein$DurasiTidur, method = "pearson")
+
+# Print results
+cat("Hypothesis 2: Is there a relationship between the number of cups of coffee consumed per week and sleep duration?\n")
+cat("Method: Pearson correlation\n")
+print(correlation_result)
+cat("\nInterpretation: The correlation coefficient is", correlation_result$estimate, "indicating a weak negative correlation. However, the p-value of", correlation_result$p.value, "is greater than 0.05, suggesting that the correlation is not statistically significant.\n\n")
+```
+
+HIPOTESIS 3 :
+```{r}
+# Hypothesis 3: Does the time of caffeine consumption affect the time it takes to fall asleep?
+# Method: ANOVA
+anova_result <- aov(WaktuBerbaring ~ WaktuKonsumsi, data = pengaruh_kafein)
+summary_anova <- summary(anova_result)
+
+# Print results
+cat("Hypothesis 3: Does the time of caffeine consumption affect the time it takes to fall asleep?\n")
+cat("Method: ANOVA\n")
+print(summary_anova)
+cat("\nInterpretation: The p-value of", summary_anova[[1]][["Pr(>F)"]][1], "is greater than 0.05. Therefore, we fail to reject the null hypothesis. There is no significant difference in the time it takes to fall asleep based on the time of caffeine consumption.\n\n")
+
+```
+
+HIPOTESIS 4 :
+```{r}
+# Hypothesis 4: Is there a difference in sleep duration between students who consume caffeine and those who don't?
+# Method: Welch Two Sample t-test
+t_test_result <- t.test(DurasiTidur ~ MengonsumsiCaffein, data = pengaruh_kafein)
+
+# Print results
+cat("Hypothesis 4: Is there a difference in sleep duration between students who consume caffeine and those who don't?\n")
+cat("Method: Welch Two Sample t-test\n")
+print(t_test_result)
+cat("\nInterpretation: The p-value of", t_test_result$p.value, "is greater than 0.05. Therefore, we fail to reject the null hypothesis. There is no significant difference in sleep duration between students who consume caffeine and those who don't.\n\n")
+
+```
+
+HIPOTESIS 5 :
+```{r}
+# Hypothesis 5: Is there a relationship between the number of times staying up late per week and caffeine consumption?
+# Method: Pearson correlation
+correlation_result_2 <- cor.test(pengaruh_kafein$BegadangDalamSeminggu, pengaruh_kafein$JumlahKonsumsi, method = "pearson")
+
+# Print results
+cat("Hypothesis 5: Is there a relationship between the number of times staying up late per week and caffeine consumption?\n")
+cat("Method: Pearson correlation\n")
+print(correlation_result_2)
+cat("\nInterpretation: The correlation coefficient is", correlation_result_2$estimate, "indicating a moderate negative correlation. The p-value of", correlation_result_2$p.value, "is less than 0.05, suggesting that the correlation is statistically significant.\n\n")
+
+```
+
+HIPOTESIS 6:
+```{r}
+# Hypothesis 6: Does gender influence the relationship between caffeine consumption and sleep duration?
+# Method: Linear regression
+regression_result <- lm(DurasiTidur ~ JumlahKonsumsi * Gender, data = pengaruh_kafein)
+summary_regression <- summary(regression_result)
+
+# Print results
+cat("Hypothesis 6: Does gender influence the relationship between caffeine consumption and sleep duration?\n")
+cat("Method: Linear regression\n")
+print(summary_regression)
+cat("\nInterpretation: Based on the p-values of the interaction term (JumlahKonsumsi:Gender), there is no evidence to suggest a significant interaction effect between caffeine consumption and gender on sleep duration.\n\n")
+```
+
+
+```{r cars}
+df$JumlahKonsumsi <- as.factor(df$JumlahKonsumsi)
+df$DurasiTidur <- as.factor(df$DurasiTidur)
+df$WaktuKonsumsi <- as.factor(df$WaktuKonsumsi)
+df$Umur <- as.factor(df$Umur)
+df$Gender <- as.factor(df$Gender)
+df$MengonsumsiCaffein <- as.factor(df$MengonsumsiCaffein)
+df$WaktuBerbaring <- as.factor(df$WaktuBerbaring)
+df$Angkatan <- as.factor(df$Angkatan)
+df$BegadangDalamSeminggu <- as.factor(df$BegadangDalamSeminggu)
+
+
+
+
+(JumlahKonsumsi <- table(df$JumlahKonsumsi))
+(DurasiTidur <- table(df$DurasiTidur))
+(WaktuKonsumsi <- table(df$WaktuKonsumsi))
+(Umur <- table(df$Umur))
+(Gender <- table(df$Gender))
+(MengonsumsiCaffein <- table(df$MengonsumsiCaffein))
+(WaktuBerbaring <- table(df$WaktuBerbaring))
+(Angkatan <- table(df$Angkatan))
+(BegadangDalamSeminggu <- table(df$BegadangDalamSeminggu))
+
+
+barplot(JumlahKonsumsi, kafein="JumlahKonsumsiResponden",cex.main = 0.9, cex.names = 0.7,col=c("red","blue"),ylim = c(0,60))
+
+barplot(DurasiTidur, kafein="DurasiTidurResponden",cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,70))
+
+barplot(WaktuKonsumsi, kafein="WaktuKonsumsiKafein Responden", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,60))
+
+barplot(Umur, kafein="UmurDariRespondenKuesioner", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,70))
+
+barplot(Gender, kafein="GenderResponden", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,130))
+
+barplot(MengonsumsiCaffein, kafein="Apakah Responden Mengonsumsi Kafein", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,150))
+
+barplot(WaktuBerbaring, kafein="Waktu Baring yang Dibutuhkan sebelum Tidur", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,50))
+
+barplot(Angkatan, responden="Angkatan Responden yang mengisi kuesioner", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,120))
+
+barplot(BegadangDalamSeminggu, responden="Jumlah Begadang Responden", cex.main = 0.9, cex.names = 0.5,col=c("red","blue"),ylim = c(0,60))
+```
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
